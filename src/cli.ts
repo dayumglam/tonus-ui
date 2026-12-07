@@ -5,13 +5,64 @@ import path from 'node:path'
 import readline from 'node:readline/promises'
 import { fileURLToPath } from 'node:url'
 
+type Scope = 'global' | 'project'
+type Command = 'install' | 'list' | 'uninstall'
+type AgentId = 'antigravity' | 'codex' | 'claude' | 'cursor' | 'gemini' | 'opencode'
+
+interface AgentDef {
+  id: AgentId
+  label: string
+  projectDir: string
+  globalDir: string
+  configRoot: string
+}
+
+interface PackageManifest {
+  version: string
+}
+
+interface CliOptions {
+  command: Command
+  scope: Scope | null
+  agents: string[] | null
+  yes: boolean
+  json: boolean
+  help: boolean
+  version: boolean
+}
+
+interface ResolvedTarget {
+  root: string
+  dest: string
+  agents: AgentDef[]
+}
+
+interface TargetStatus {
+  scope: Scope
+  agents: string[]
+  path: string
+  installed: boolean
+  version: string | null
+}
+
+interface StatusReport {
+  skill: string
+  packageVersion: string
+  global: TargetStatus[]
+  project: TargetStatus[]
+  antigravityPlugin: {
+    path: string
+    installed: boolean
+  }
+}
+
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const ROOT_DIR = path.resolve(__dirname, '..')
 const SKILL_NAME = 'ux-copywriting'
-const PKG = JSON.parse(fs.readFileSync(path.join(ROOT_DIR, 'package.json'), 'utf8'))
+const PKG = JSON.parse(fs.readFileSync(path.join(ROOT_DIR, 'package.json'), 'utf8')) as PackageManifest
 const VERSION = PKG.version
 
-const AGENTS = [
+const AGENTS: readonly AgentDef[] = [
   { id: 'antigravity', label: 'Antigravity', projectDir: '.agents/skills', globalDir: '.gemini/config/skills', configRoot: '.gemini' },
   { id: 'codex', label: 'Codex', projectDir: '.codex/skills', globalDir: '.agents/skills', configRoot: '.codex' },
   { id: 'claude', label: 'Claude Code', projectDir: '.claude/skills', globalDir: '.claude/skills', configRoot: '.claude' },
@@ -20,7 +71,7 @@ const AGENTS = [
   { id: 'opencode', label: 'OpenCode', projectDir: '.opencode/skills', globalDir: '.config/opencode/skills', configRoot: '.config/opencode' },
 ]
 
-function skillSourceDir() {
+function skillSourceDir(): string {
   const dir = path.join(ROOT_DIR, 'skills', SKILL_NAME)
   if (!fs.existsSync(path.join(dir, 'SKILL.md'))) {
     throw new Error(`Bundled skill not found at ${dir}`)
@@ -28,35 +79,43 @@ function skillSourceDir() {
   return dir
 }
 
-function resolveBase(scope) {
+function resolveBase(scope: Scope): string {
   return scope === 'global' ? os.homedir() : process.cwd()
 }
 
-function agentSkillRoot(agent, scope) {
+function agentSkillRoot(agent: AgentDef, scope: Scope): string {
   const rel = scope === 'global' ? agent.globalDir : agent.projectDir
   return path.join(resolveBase(scope), rel)
 }
 
-function installedSkillVersion(skillRoot) {
+function installedSkillVersion(skillRoot: string): string | null {
   const skillDir = path.join(skillRoot, SKILL_NAME)
   if (!fs.existsSync(path.join(skillDir, 'SKILL.md'))) return null
   const versionFile = path.join(skillDir, 'VERSION')
   return fs.existsSync(versionFile) ? fs.readFileSync(versionFile, 'utf8').trim() : 'unversioned'
 }
 
-function detectGlobalAgents() {
+function detectGlobalAgents(): AgentId[] {
   const home = os.homedir()
   const detected = AGENTS.filter((agent) => {
     const globalRoot = agentSkillRoot(agent, 'global')
     return fs.existsSync(globalRoot) || fs.existsSync(path.join(home, agent.configRoot))
   }).map((a) => a.id)
+
   if (!detected.includes('antigravity')) detected.unshift('antigravity')
   if (!detected.includes('codex')) detected.push('codex')
   return [...new Set(detected)]
 }
 
-function parseArgs(argv) {
-  const opts = {
+function splitAgentList(raw: string): string[] {
+  return raw
+    .split(',')
+    .map((s) => s.trim().toLowerCase())
+    .filter(Boolean)
+}
+
+function parseArgs(argv: string[]): CliOptions {
+  const opts: CliOptions = {
     command: 'install',
     scope: null,
     agents: null,
@@ -66,9 +125,10 @@ function parseArgs(argv) {
     version: false,
   }
 
-  const positional = []
+  const positional: string[] = []
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i]
+    if (arg === undefined) continue
     if (arg === '-h' || arg === '--help') opts.help = true
     else if (arg === '-v' || arg === '--version') opts.version = true
     else if (arg === '-y' || arg === '--yes') opts.yes = true
@@ -78,9 +138,9 @@ function parseArgs(argv) {
     else if (arg === '--agent' || arg === '--agents') {
       const value = argv[++i]
       if (!value) throw new Error(`Missing value after ${arg}`)
-      opts.agents = value.split(',').map((s) => s.trim().toLowerCase()).filter(Boolean)
+      opts.agents = splitAgentList(value)
     } else if (arg.startsWith('--agent=')) {
-      opts.agents = arg.slice('--agent='.length).split(',').map((s) => s.trim().toLowerCase()).filter(Boolean)
+      opts.agents = splitAgentList(arg.slice('--agent='.length))
     } else if (arg.startsWith('-')) {
       throw new Error(`Unknown option: ${arg}`)
     } else {
@@ -88,32 +148,36 @@ function parseArgs(argv) {
     }
   }
 
-  if (positional.length > 0) {
-    const cmd = positional[0]
-    if (cmd === 'ls' || cmd === 'status' || cmd === 'list') opts.command = 'list'
-    else if (cmd === 'install' || cmd === 'add' || cmd === 'update') opts.command = 'install'
-    else if (cmd === 'uninstall' || cmd === 'remove' || cmd === 'rm') opts.command = 'uninstall'
-    else if (cmd === 'help') opts.help = true
-    else throw new Error(`Unknown command: ${positional[0]}`)
+  const first = positional[0]
+  if (first !== undefined) {
+    if (first === 'ls' || first === 'status' || first === 'list') opts.command = 'list'
+    else if (first === 'install' || first === 'add' || first === 'update') opts.command = 'install'
+    else if (first === 'uninstall' || first === 'remove' || first === 'rm') opts.command = 'uninstall'
+    else if (first === 'help') opts.help = true
+    else throw new Error(`Unknown command: ${first}`)
   }
 
   return opts
 }
 
-function resolveAgents(requestedIds) {
+function isAgentId(value: string): value is AgentId {
+  return AGENTS.some((a) => a.id === value)
+}
+
+function resolveAgents(requestedIds: string[] | null): AgentId[] {
   if (!requestedIds || requestedIds.length === 0) return detectGlobalAgents()
   if (requestedIds.includes('all')) return AGENTS.map((a) => a.id)
 
-  const validIds = new Set(AGENTS.map((a) => a.id))
-  const invalid = requestedIds.filter((id) => !validIds.has(id))
+  const invalid = requestedIds.filter((id) => !isAgentId(id))
   if (invalid.length > 0) {
-    throw new Error(`Unknown agent(s): ${invalid.join(', ')}. Valid: ${[...validIds].join(', ')}, all`)
+    const valid = AGENTS.map((a) => a.id).join(', ')
+    throw new Error(`Unknown agent(s): ${invalid.join(', ')}. Valid: ${valid}, all`)
   }
-  return [...new Set(requestedIds)]
+  return [...new Set(requestedIds.filter(isAgentId))]
 }
 
-function dedupeTargets(agentIds, scope) {
-  const byPath = new Map()
+function dedupeTargets(agentIds: readonly AgentId[], scope: Scope): ResolvedTarget[] {
+  const byPath = new Map<string, ResolvedTarget>()
   for (const agent of AGENTS.filter((a) => agentIds.includes(a.id))) {
     const root = path.resolve(agentSkillRoot(agent, scope))
     const existing = byPath.get(root)
@@ -123,9 +187,9 @@ function dedupeTargets(agentIds, scope) {
   return [...byPath.values()]
 }
 
-function buildStatusReport() {
+function buildStatusReport(): StatusReport {
   const allIds = AGENTS.map((a) => a.id)
-  const mapScope = (scope) =>
+  const mapScope = (scope: Scope): TargetStatus[] =>
     dedupeTargets(allIds, scope).map((target) => {
       const version = installedSkillVersion(target.root)
       return {
@@ -138,8 +202,7 @@ function buildStatusReport() {
     })
 
   const pluginDir = path.join(os.homedir(), '.gemini', 'config', 'plugins', SKILL_NAME)
-  const pluginManifest = path.join(pluginDir, 'plugin.json')
-  const pluginInstalled = fs.existsSync(pluginManifest)
+  const pluginInstalled = fs.existsSync(path.join(pluginDir, 'plugin.json'))
 
   return {
     skill: SKILL_NAME,
@@ -153,10 +216,10 @@ function buildStatusReport() {
   }
 }
 
-function printStatusTable(report) {
+function printStatusTable(report: StatusReport): void {
   console.log(`${SKILL_NAME} v${report.packageVersion}\n`)
 
-  const printRows = (title, rows) => {
+  const printRows = (title: string, rows: TargetStatus[]): void => {
     console.log(title)
     for (const r of rows) {
       const state = r.installed
@@ -175,10 +238,10 @@ function printStatusTable(report) {
   console.log(`  ${pluginState.padEnd(20)} ${report.antigravityPlugin.path}`)
 }
 
-async function promptInteractive(opts) {
+async function promptInteractive(opts: CliOptions): Promise<{ scope: Scope; agentIds: AgentId[] }> {
   const rl = readline.createInterface({ input: process.stdin, output: process.stdout })
   try {
-    let scope = opts.scope
+    let scope: Scope | null = opts.scope
     if (!scope) {
       const answer = (await rl.question('Install scope? [1] Global (recommended)  [2] Current project (1): ')).trim()
       scope = answer === '2' ? 'project' : 'global'
@@ -195,18 +258,20 @@ async function promptInteractive(opts) {
       })
       const answer = (
         await rl.question(`Select agents by number/comma, "all", or Enter for detected (* = ${defaults.join(',')}): `)
-      ).trim().toLowerCase()
+      )
+        .trim()
+        .toLowerCase()
 
       if (!answer) {
         agentIds = defaults
       } else if (answer === 'all') {
         agentIds = AGENTS.map((a) => a.id)
       } else {
-        const picked = []
-        for (const token of answer.split(',').map((s) => s.trim()).filter(Boolean)) {
+        const picked: string[] = []
+        for (const token of splitAgentList(answer)) {
           const idx = Number.parseInt(token, 10)
-          if (Number.isInteger(idx) && idx >= 1 && idx <= AGENTS.length) picked.push(AGENTS[idx - 1].id)
-          else picked.push(token)
+          const matched = Number.isInteger(idx) && idx >= 1 && idx <= AGENTS.length ? AGENTS[idx - 1] : undefined
+          picked.push(matched ? matched.id : token)
         }
         agentIds = resolveAgents(picked)
       }
@@ -218,8 +283,8 @@ async function promptInteractive(opts) {
   }
 }
 
-async function runInstall(opts) {
-  const interactive = process.stdin.isTTY && !opts.yes && (!opts.scope || !opts.agents)
+async function runInstall(opts: CliOptions): Promise<void> {
+  const interactive = Boolean(process.stdin.isTTY) && !opts.yes && (!opts.scope || !opts.agents)
   const { scope, agentIds } = interactive
     ? await promptInteractive(opts)
     : { scope: opts.scope ?? 'global', agentIds: resolveAgents(opts.agents) }
@@ -239,7 +304,7 @@ async function runInstall(opts) {
   console.log('\nDone. Run "ux-copywriting list" anytime to inspect installed locations.')
 }
 
-function runUninstall(opts) {
+function runUninstall(opts: CliOptions): void {
   const scope = opts.scope ?? 'global'
   const agentIds = opts.agents ? resolveAgents(opts.agents) : AGENTS.map((a) => a.id)
   const targets = dedupeTargets(agentIds, scope)
@@ -258,7 +323,7 @@ function runUninstall(opts) {
   }
 }
 
-function printHelp() {
+function printHelp(): void {
   console.log(`${SKILL_NAME} v${VERSION} - UX Copywriting & Tone of Voice Skill CLI
 
 Usage:
@@ -285,7 +350,7 @@ Examples:
   agy plugin install https://github.com/dayumglam/UX-Copy-Skill-`)
 }
 
-async function main() {
+async function main(): Promise<void> {
   const opts = parseArgs(process.argv.slice(2))
   if (opts.help) {
     printHelp()
@@ -308,7 +373,8 @@ async function main() {
   await runInstall(opts)
 }
 
-main().catch((err) => {
-  console.error(`Error: ${err.message}`)
+main().catch((err: unknown) => {
+  const message = err instanceof Error ? err.message : String(err)
+  console.error(`Error: ${message}`)
   process.exit(1)
 })

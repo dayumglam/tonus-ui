@@ -111,10 +111,13 @@ Audit error state, empty state, dan label tombol di folder src/components/auth l
 UX-Copy-Skill-/
 ├── assets/
 │   └── logo.svg                              # Ikon plugin Antigravity
-├── bin/
-│   └── cli.mjs                               # Zero-dependency Node CLI (install / list / uninstall)
+├── dist/
+│   └── cli.js                                # Hasil compile TypeScript CLI (dipakai bin/npx)
+├── src/
+│   └── cli.ts                                # Source TypeScript CLI (install / list / uninstall)
 ├── package.json                              # Manifest npm / GitHub package
 ├── plugin.json                               # Manifest plugin Antigravity (agy plugin)
+├── tsconfig.json                             # Konfigurasi TypeScript (strict)
 ├── rules/
 │   └── AGENTS.md                             # Rule aktivasi saat dipasang sebagai plugin
 └── skills/
