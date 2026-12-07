@@ -1,0 +1,40 @@
+{
+  "name": "ux-copywriting",
+  "version": "1.0.0",
+  "description": "UX Copywriting & Tone of Voice skill + interactive CLI installer for Antigravity, Codex, Claude Code, Cursor, and OpenCode.",
+  "type": "module",
+  "bin": {
+    "ux-copywriting": "bin/cli.mjs"
+  },
+  "license": "MIT",
+  "author": "dayumglam",
+  "homepage": "https://github.com/dayumglam/UX-Copy-Skill-",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dayumglam/UX-Copy-Skill-.git"
+  },
+  "keywords": [
+    "ux-copywriting",
+    "ux-writing",
+    "tone-of-voice",
+    "agent-skills",
+    "antigravity",
+    "agy",
+    "figma",
+    "copywriting"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "files": [
+    "bin/",
+    "skills/",
+    "rules/",
+    "plugin.json",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node bin/cli.mjs --help && node bin/cli.mjs list --json"
+  }
+}
