@@ -1,8 +1,8 @@
 <div align="center">
-  <img src="./assets/logo.svg" alt="UX-Copy-Skill- logo" width="64" height="64" />
-  <h1>UX-Copy-Skill- (<code>ux-copywriting</code>)</h1>
+  <img src="./assets/logo.svg" alt="tonus-ui logo" width="64" height="64" />
+  <h1>tonus-ui</h1>
   <p>
-    Skill UX Copywriting &amp; Tone of Voice untuk Figma, Pencil (<code>.pen</code>), dan React/Next.js dalam Bahasa Indonesia dan English.
+    UX Copywriting &amp; Tone of Voice skill untuk Figma, Pencil (<code>.pen</code>), dan React/Next.js dalam Bahasa Indonesia dan English.
     <br />
     Selalu menawarkan pilihan Tone of Voice, sapaan, istilah, dan mode output sebelum menulis atau mengubah teks UI.
   </p>
@@ -29,7 +29,7 @@ Pilih metode yang paling sesuai dengan workflow Anda:
 ### 1. Antigravity Plugin (`agy plugin list`)
 
 ```bash
-agy plugin install https://github.com/dayumglam/UX-Copy-Skill-
+agy plugin install https://github.com/dayumglam/tonus-ui
 agy plugin list
 ```
 
@@ -39,20 +39,20 @@ Tidak perlu menunggu rilis npm untuk langsung memakai CLI maupun subcommand `lis
 
 ```bash
 # Installer interaktif
-npx github:dayumglam/UX-Copy-Skill-
+npx github:dayumglam/tonus-ui
 
 # Langsung pasang global ke Antigravity & Codex/Shared (.agents)
-npx github:dayumglam/UX-Copy-Skill- install --global --agent antigravity,codex -y
+npx github:dayumglam/tonus-ui install --global --agent antigravity,codex -y
 
 # Pasang permanen sebagai perintah global
-npm install -g github:dayumglam/UX-Copy-Skill-
-ux-copywriting list
+npm install -g github:dayumglam/tonus-ui
+tonus-ui list
 ```
 
 ### 3. Via `skills.sh` (Lintas IDE & Agent)
 
 ```bash
-npx skills add dayumglam/UX-Copy-Skill-
+npx skills add dayumglam/tonus-ui
 ```
 
 Cocok jika Anda memakai banyak editor sekaligus (Antigravity, Cursor, VS Code Copilot, Cline, Codex, Claude Code, OpenCode, Zed, dan lainnya).
@@ -66,19 +66,19 @@ Skill ini tidak terbatas di terminal. Cara pakainya di lingkungan non-CLI:
 | Lingkungan | Cara Pakai | Kemampuan |
 | :--- | :--- | :--- |
 | **Antigravity IDE & Antigravity 2.0 (Desktop)** | Otomatis aktif setelah terpasang di `~/.gemini/config/skills/` atau `.agents/skills/` | Chat biasa dengan link Figma, screenshot, atau file proyek. Jika widget pilihan tidak tersedia, otomatis fallback ke daftar bernomor di chat. |
-| **Cursor, Codex App, Claude Code/Desktop, OpenCode** | Pasang via `npx github:dayumglam/UX-Copy-Skill-` atau `npx skills add` | Aktif langsung di panel chat GUI masing-masing IDE/app. |
-| **VS Code (Copilot) / Cline / IDE lain** | Pasang via `npx skills add dayumglam/UX-Copy-Skill-`, atau tempel isi `rules/AGENTS.md` + `skills/ux-copywriting/SKILL.md` ke rule/prompt proyek | Bisa mengaudit dan mengedit copy di kode; edit Figma langsung tetap butuh MCP Figma (`figwright` / Figma Dev Mode MCP). |
-| **Web Chat (ChatGPT, Gemini web, Claude.ai)** | Tempel isi `skills/ux-copywriting/SKILL.md` (dan file di `references/`) ke Custom Instructions / Project / Gem | Tetap memunculkan pilihan Tone of Voice bernomor dan menyusun tabel Before -> After dari screenshot atau daftar teks yang Anda kirim. |
+| **Cursor, Codex App, Claude Code/Desktop, OpenCode** | Pasang via `npx github:dayumglam/tonus-ui` atau `npx skills add` | Aktif langsung di panel chat GUI masing-masing IDE/app. |
+| **VS Code (Copilot) / Cline / IDE lain** | Pasang via `npx skills add dayumglam/tonus-ui`, atau tempel isi `rules/AGENTS.md` + `skills/tonus-ui/SKILL.md` ke rule/prompt proyek | Bisa mengaudit dan mengedit copy di kode; edit Figma langsung tetap butuh MCP Figma (`figwright` / Figma Dev Mode MCP). |
+| **Web Chat (ChatGPT, Gemini web, Claude.ai)** | Tempel isi `skills/tonus-ui/SKILL.md` (dan file di `references/`) ke Custom Instructions / Project / Gem | Tetap memunculkan pilihan Tone of Voice bernomor dan menyusun tabel Before -> After dari screenshot atau daftar teks yang Anda kirim. |
 
 ---
 
-## Perintah CLI (`ux-copywriting`)
+## Perintah CLI (`tonus-ui`)
 
 | Perintah | Fungsi |
 | :--- | :--- |
-| `ux-copywriting install` | Pasang atau perbarui skill (default jika subcommand tidak ditulis). |
-| `ux-copywriting list` | Cek status & versi terpasang di semua target global, project, dan `agy plugin` (alias: `ls`, `status`). |
-| `ux-copywriting uninstall` | Hapus folder skill `ux-copywriting` dari target yang dipilih (alias: `remove`, `rm`). |
+| `tonus-ui install` | Pasang atau perbarui skill (default jika subcommand tidak ditulis). |
+| `tonus-ui list` | Cek status & versi terpasang di semua target global, project, dan `agy plugin` (alias: `ls`, `status`). |
+| `tonus-ui uninstall` | Hapus folder skill `tonus-ui` dari target yang dipilih (alias: `remove`, `rm`). |
 
 **Opsi CLI:**
 - `-g, --global` : Target direktori home user (default di mode non-interaktif)
@@ -108,7 +108,7 @@ Audit error state, empty state, dan label tombol di folder src/components/auth l
 ## Struktur Repo
 
 ```text
-UX-Copy-Skill-/
+tonus-ui/
 ├── assets/
 │   └── logo.svg                              # Ikon plugin Antigravity
 ├── dist/
@@ -121,7 +121,7 @@ UX-Copy-Skill-/
 ├── rules/
 │   └── AGENTS.md                             # Rule aktivasi saat dipasang sebagai plugin
 └── skills/
-    └── ux-copywriting/
+    └── tonus-ui/
         ├── SKILL.md                          # Instruksi utama & mandatory choice gate
         ├── VERSION                           # Versi skill (1.0.0)
         ├── references/

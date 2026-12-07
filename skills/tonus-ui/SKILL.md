@@ -1,5 +1,5 @@
 ---
-name: ux-copywriting
+name: tonus-ui
 description: >-
   Generate, audit, and refine UX microcopy, UI state copy, and product or landing-page
   copy calibrated to a specific Tone of Voice across Figma, Pencil (.pen), and
@@ -9,7 +9,7 @@ description: >-
   copy ("rapikan copy", "sesuaikan tone of voice", "UX writing"), or creating VOICE.md.
 ---
 
-# UX Copywriting & Tone of Voice System
+# Tonus UI: UX Copywriting & Tone of Voice System
 
 Turn UI copy from a design blocker into a fast, repeatable pass that respects layout geometry, brand voice, and Indonesian/English naturalness.
 

@@ -1,11 +1,11 @@
 {
-  "name": "ux-copywriting",
+  "name": "tonus-ui",
   "version": "1.0.0",
-  "description": "UX Copywriting & Tone of Voice skill with interactive tone, pronoun, and terminology calibration.",
+  "description": "Tonus UI: UX Copywriting & Tone of Voice skill with interactive tone, pronoun, and terminology calibration.",
   "author": {
     "name": "dayumglam"
   },
   "logo": "assets/logo.svg",
-  "homepage": "https://github.com/dayumglam/UX-Copy-Skill-",
-  "repository": "https://github.com/dayumglam/UX-Copy-Skill-"
+  "homepage": "https://github.com/dayumglam/tonus-ui",
+  "repository": "https://github.com/dayumglam/tonus-ui"
 }

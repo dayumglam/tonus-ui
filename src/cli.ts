@@ -58,7 +58,7 @@ interface StatusReport {
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const ROOT_DIR = path.resolve(__dirname, '..')
-const SKILL_NAME = 'ux-copywriting'
+const SKILL_NAME = 'tonus-ui'
 const PKG = JSON.parse(fs.readFileSync(path.join(ROOT_DIR, 'package.json'), 'utf8')) as PackageManifest
 const VERSION = PKG.version
 
@@ -301,7 +301,7 @@ async function runInstall(opts: CliOptions): Promise<void> {
     console.log(`  + ${target.agents.map((a) => a.label).join(', ')}`)
     console.log(`    ${status} -> ${target.dest}`)
   }
-  console.log('\nDone. Run "ux-copywriting list" anytime to inspect installed locations.')
+  console.log('\nDone. Run "tonus-ui list" anytime to inspect installed locations.')
 }
 
 function runUninstall(opts: CliOptions): void {
@@ -324,15 +324,15 @@ function runUninstall(opts: CliOptions): void {
 }
 
 function printHelp(): void {
-  console.log(`${SKILL_NAME} v${VERSION} - UX Copywriting & Tone of Voice Skill CLI
+  console.log(`${SKILL_NAME} v${VERSION} - Tonus UI: UX Copywriting & Tone of Voice Skill CLI
 
 Usage:
-  ux-copywriting [command] [options]
+  tonus-ui [command] [options]
 
 Commands:
-  install     Install or update the ux-copywriting skill (default)
+  install     Install or update the tonus-ui skill (default)
   list        Show installation status across agents and Antigravity plugins (aliases: ls, status)
-  uninstall   Remove the ux-copywriting skill from target directories (aliases: remove, rm)
+  uninstall   Remove the tonus-ui skill from target directories (aliases: remove, rm)
 
 Options:
   -g, --global          Target user home directories (default for non-interactive mode)
@@ -344,10 +344,10 @@ Options:
   -h, --help            Show help
 
 Examples:
-  npx github:dayumglam/UX-Copy-Skill-
-  npx ux-copywriting install --global --agent antigravity,codex -y
-  npx ux-copywriting list
-  agy plugin install https://github.com/dayumglam/UX-Copy-Skill-`)
+  npx github:dayumglam/tonus-ui
+  npx tonus-ui install --global --agent antigravity,codex -y
+  npx tonus-ui list
+  agy plugin install https://github.com/dayumglam/tonus-ui`)
 }
 
 async function main(): Promise<void> {

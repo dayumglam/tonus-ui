@@ -1,19 +1,21 @@
 {
-  "name": "ux-copywriting",
+  "name": "tonus-ui",
   "version": "1.0.0",
-  "description": "UX Copywriting & Tone of Voice skill + interactive CLI installer for Antigravity, Codex, Claude Code, Cursor, and OpenCode.",
+  "description": "Tonus UI: UX Copywriting & Tone of Voice skill + TypeScript CLI for Antigravity, Codex, Claude Code, Cursor, and OpenCode.",
   "type": "module",
   "bin": {
-    "ux-copywriting": "dist/cli.js"
+    "tonus-ui": "dist/cli.js"
   },
   "license": "MIT",
   "author": "dayumglam",
-  "homepage": "https://github.com/dayumglam/UX-Copy-Skill-",
+  "homepage": "https://github.com/dayumglam/tonus-ui",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/dayumglam/UX-Copy-Skill-.git"
+    "url": "git+https://github.com/dayumglam/tonus-ui.git"
   },
   "keywords": [
+    "tonus-ui",
+    "tonus",
     "ux-copywriting",
     "ux-writing",
     "tone-of-voice",
@@ -42,7 +44,7 @@
     "test": "npm run typecheck && npm run build && node dist/cli.js --help && node dist/cli.js list --json"
   },
   "devDependencies": {
-    "@types/node": "^26.6.11",
-    "typescript": "^7.0.2"
+    "@types/node": "^25.5.0",
+    "typescript": "^6.0.2"
   }
 }
